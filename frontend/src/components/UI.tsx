@@ -1,8 +1,21 @@
-import {Camera, Check, ChevronRight, CircleAlert, LoaderCircle, TriangleAlert, X} from 'lucide-react'
-import {Link} from 'react-router-dom'
-import type {LucideIcon} from 'lucide-react'
-import type {ReactNode} from 'react'
-import {classes, names, type Prediction, type Quality} from '../types/api'
+// icons
+import {
+  Camera,
+  Check,
+  ChevronRight,
+  CircleAlert,
+  LoaderCircle,
+  TriangleAlert,
+  X,
+} from 'lucide-react'
+// link between pages
+import { Link } from 'react-router-dom'
+// type of an icon component
+import type { LucideIcon } from 'lucide-react'
+// type for anything React can show
+import type { ReactNode } from 'react'
+// grade list, model names and data types
+import { classes, names, type Prediction, type Quality } from '../types/api'
 
 // Small reusable UI pieces shared by several pages.
 
@@ -10,43 +23,156 @@ import {classes, names, type Prediction, type Quality} from '../types/api'
 export const percent = (value: number) => `${Math.round(value * 100)}%`
 /** 0.8415 -> "84.1%"; one decimal for test-set metrics, matching the README and the accuracy chart. */
 export const metricPercent = (value: number) => `${(value * 100).toFixed(1)}%`
-const symbols: Record<Quality, LucideIcon> = {Good:Check, Moderate:TriangleAlert, Poor:X}
+// icon for each grade
+const symbols: Record<Quality, LucideIcon> = { Good: Check, Moderate: TriangleAlert, Poor: X }
 
 /** Coloured label with an icon for Good / Moderate / Poor. */
-export function QualityTag({quality}: {quality: Quality}) {
+export function QualityTag({ quality }: { quality: Quality }) {
+  // the icon for this grade
   const Icon = symbols[quality]
-  return <span className={`quality ${quality.toLowerCase()}`}><Icon size={15} aria-hidden/>{quality}</span>
+  return (
+    // coloured pill (CSS class per grade)
+    <span className={`quality ${quality.toLowerCase()}`}>
+      {/* grade icon */}
+      <Icon size={15} aria-hidden />
+      {/* grade name */}
+      {quality}
+    </span>
+  )
 }
 /** Probability bar for each class; bar width = the probability as a percentage. */
-export function Scores({prediction}: {prediction: Prediction}) {
-  return <section className="card"><h2>Class scores</h2>
-    <div className="score-list">{classes.map(label => <div key={label}>
-      <div className="row spread"><span>{label}</span><strong>{percent(prediction.scores[label])}</strong></div>
-      <div className="track"><div className={`bar ${label.toLowerCase()}`} style={{width:percent(prediction.scores[label])}}/></div>
-    </div>)}</div>
-  </section>
+export function Scores({ prediction }: { prediction: Prediction }) {
+  return (
+    // white card
+    <section className="card">
+      {/* card title */}
+      <h2>Class scores</h2>
+      {/* list of the 3 bars */}
+      <div className="score-list">
+        {/* one row per grade */}
+        {classes.map(label => (
+          // one grade
+          <div key={label}>
+            {/* grade name and percentage */}
+            <div className="row spread">
+              {/* grade name */}
+              <span>{label}</span>
+              {/* percentage */}
+              <strong>{percent(prediction.scores[label])}</strong>
+            </div>
+            {/* grey bar background */}
+            <div className="track">
+              {/* coloured part, as wide as the probability */}
+              <div
+                className={`bar ${label.toLowerCase()}`}
+                style={{ width: percent(prediction.scores[label]) }}
+              />
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  )
 }
 /** Big result banner: predicted class, model name, inference time and confidence. */
-export function Outcome({prediction}: {prediction: Prediction}) {
-  return <section className={`outcome ${prediction.prediction.toLowerCase()}`}>
-    <div><QualityTag quality={prediction.prediction}/><h2>{prediction.prediction} road quality</h2>
-      <p>{names[prediction.model]} · {prediction.inference_ms.toFixed(1)} ms server inference</p></div>
-    <div className="confidence"><strong>{percent(prediction.confidence)}</strong><span>confidence</span></div>
-  </section>
+export function Outcome({ prediction }: { prediction: Prediction }) {
+  return (
+    // banner coloured by the grade
+    <section className={`outcome ${prediction.prediction.toLowerCase()}`}>
+      {/* left side */}
+      <div>
+        {/* grade pill */}
+        <QualityTag quality={prediction.prediction} />
+        {/* big heading, e.g. 'Poor road quality' */}
+        <h2>{prediction.prediction} road quality</h2>
+        {/* model name and time */}
+        <p>
+          {names[prediction.model]} · {prediction.inference_ms.toFixed(1)} ms server inference
+        </p>
+      </div>
+      {/* right side */}
+      <div className="confidence">
+        {/* confidence percentage */}
+        <strong>{percent(prediction.confidence)}</strong>
+        {/* small label under it */}
+        <span>confidence</span>
+      </div>
+    </section>
+  )
 }
-export function ErrorNotice({children}: {children: ReactNode}) {
-  return <p role="alert" className="notice error"><CircleAlert size={18} aria-hidden/>{children}</p>
+// red error message box
+export function ErrorNotice({ children }: { children: ReactNode }) {
+  return (
+    // role=alert makes screen readers read it out
+    <p role="alert" className="notice error">
+      {/* warning icon */}
+      <CircleAlert size={18} aria-hidden />
+      {/* the message */}
+      {children}
+    </p>
+  )
 }
-export function Loading({children}: {children: ReactNode}) {
-  return <p className="notice" role="status"><LoaderCircle className="spin" size={18} aria-hidden/>{children}</p>
+// grey 'please wait' message box
+export function Loading({ children }: { children: ReactNode }) {
+  return (
+    // role=status is announced politely
+    <p className="notice" role="status">
+      {/* spinning icon */}
+      <LoaderCircle className="spin" size={18} aria-hidden />
+      {/* the message */}
+      {children}
+    </p>
+  )
 }
-export function Empty({icon: Icon = Camera, title, children}: {icon?: LucideIcon; title: string; children: ReactNode}) {
-  return <div className="empty"><span className="empty-icon"><Icon aria-hidden size={25}/></span>
-    <h2>{title}</h2><p>{children}</p></div>
+// placeholder shown when a page has nothing to show
+export function Empty({
+  // icon (a camera by default)
+  icon: Icon = Camera,
+  // heading
+  title,
+  // explanation text
+  children,
+}: {
+  icon?: LucideIcon
+  title: string
+  children: ReactNode
+}) {
+  return (
+    // centred box
+    <div className="empty">
+      {/* round icon background */}
+      <span className="empty-icon">
+        {/* the icon */}
+        <Icon aria-hidden size={25} />
+      </span>
+      {/* heading */}
+      <h2>{title}</h2>
+      {/* explanation */}
+      <p>{children}</p>
+    </div>
+  )
 }
-export function PageHeading({title, children}: {title:string; children:ReactNode}) {
-  return <header className="page-title"><h1>{title}</h1><p>{children}</p></header>
+// page title with a short description
+export function PageHeading({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    // page header
+    <header className="page-title">
+      {/* title */}
+      <h1>{title}</h1>
+      {/* description */}
+      <p>{children}</p>
+    </header>
+  )
 }
-export function ActionLink({to, children}: {to:string; children:ReactNode}) {
-  return <Link className="action-link" to={to}>{children}<ChevronRight size={16} aria-hidden/></Link>
+// link with an arrow at the end
+export function ActionLink({ to, children }: { to: string; children: ReactNode }) {
+  return (
+    // link to another page
+    <Link className="action-link" to={to}>
+      {/* link text */}
+      {children}
+      {/* arrow icon */}
+      <ChevronRight size={16} aria-hidden />
+    </Link>
+  )
 }
