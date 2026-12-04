@@ -27,50 +27,50 @@ class IntegrationTests(unittest.TestCase):  # test the integration
             (street / 'streetSurfaceVis_v1_0.csv').write_text(
                 'mapillary_image_id,train,surface_quality,user_name\n1,False,good,A\n'
             )  # create the street csv
-            cam = root / 'RoadSense_Cambodian'
-            cam.mkdir()
+            cam = root / 'RoadSense_Cambodian' # create the cambodian directory
+            cam.mkdir() # create the cambodian directory
             with zipfile.ZipFile(cam / 'cambodia_road.zip', 'w') as z:
                 z.write(img, 'photos/a.jpg')  # create the zip file
             with (cam / 'dataset_manifest.csv').open('w', newline='') as f:  # create the manifest
                 w = csv.DictWriter(
                     f,
-                    fieldnames=[
-                        'path_in_archive',
-                        'image_id',
-                        'review_status',
-                        'review_label',
+                    fieldnames=[ # create the fieldnames
+                        'path_in_archive', # create the path in archive
+                        'image_id', # create the image id
+                        'review_status', # create the review status
+                        'review_label', # create the review label
                         'training_permission',
-                    ],
+                    ], # create the training permission
                 )
-                w.writeheader()
+                w.writeheader() # write the header
                 w.writerow(
-                    dict(
-                        path_in_archive='photos/a.jpg',
-                        image_id='1',
+                    dict( # create the dictionary
+                        path_in_archive='photos/a.jpg', # create the path in archive
+                        image_id='1', # create the image id
                         review_status='reviewed',
-                        review_label='Poor',
-                        training_permission='unconfirmed',
+                        review_label='Poor', # create the review label
+                        training_permission='unconfirmed', # create the training permission
                     )
                 )  # create the writer
             out = Path(d) / 'out'
-            cmd = [
-                sys.executable,
-                str(SCRIPT),
-                '--dataset-root',
-                str(root),
-                '--output',
-                str(out),
+            cmd = [ # create the command
+                sys.executable, # create the executable 
+                str(SCRIPT), # create the script
+                '--dataset-root', # create the dataset root
+                str(root), # create the root
+                '--output', # create the output
+                str(out), # create the output
             ]  # create the output
             run = subprocess.run(cmd, capture_output=True, text=True)
             self.assertEqual(run.returncode, 0, run.stderr)  # run the command
             rows = list(csv.DictReader((out / 'unified_metadata.csv').open()))
             self.assertEqual(len(rows), 3)  # get the rows
-            s = next(r for r in rows if r['source'] == 'streetSurfaceVis')
-            self.assertEqual(s['original_split'], 'non_train')
-            self.assertEqual(s['proposed_quality_label'], 'Good')
+            s = next(r for r in rows if r['source'] == 'streetSurfaceVis') # get the street row
+            self.assertEqual(s['original_split'], 'non_train') # check the original split
+            self.assertEqual(s['proposed_quality_label'], 'Good') # check the proposed quality label
             self.assertEqual(s['verified_quality_label'], '')  # get the street row
-            c = next(r for r in rows if r['source'] == 'RoadSense_Cambodian')
-            self.assertEqual(c['verified_quality_label'], 'Poor')
+            c = next(r for r in rows if r['source'] == 'RoadSense_Cambodian') # get the cambodian row
+            self.assertEqual(c['verified_quality_label'], 'Poor') # check the verified quality label
             self.assertEqual(c['eligible'], 'False')  # get the cambodian row
             self.assertEqual(
                 len(list(csv.DictReader((out / 'training_ready.csv').open()))), 0

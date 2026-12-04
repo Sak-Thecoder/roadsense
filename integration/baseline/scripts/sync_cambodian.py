@@ -70,20 +70,20 @@ def sync(base, old, decision):  # synchronize the base and old files and return 
             continue  # if the source is not RoadSense_Cambodian, continue
         c = byid.get(r['original_id'])  # get the row by the original id
         if not c:
-            raise ValueError('Missing Cambodian record ' + r['original_id'])
-        r['verified_quality_label'] = c['review_label']
-        r['label_status'] = c['review_status']
-        r['reviewer'] = c['reviewer']
-        r['review_date'] = c['review_date']
-        r['permission_status'] = c['training_permission']
-        r['source_metadata'] = json.dumps(c, ensure_ascii=False, sort_keys=True)
-        reasons = []
+            raise ValueError('Missing Cambodian record ' + r['original_id']) # raise an error if the record is missing
+        r['verified_quality_label'] = c['review_label'] # set the verified quality label to the review label
+        r['label_status'] = c['review_status'] # set the label status to the review status
+        r['reviewer'] = c['reviewer'] # set the reviewer to the reviewer
+        r['review_date'] = c['review_date'] # set the review date to the review date
+        r['permission_status'] = c['training_permission'] # set the permission status to the training permission
+        r['source_metadata'] = json.dumps(c, ensure_ascii=False, sort_keys=True) # set the source metadata to the source metadata
+        reasons = [] # initialize the reasons list
         if c['review_label'] not in ('Good', 'Moderate', 'Poor'):
-            reasons.append(
+            reasons.append( # add the reason to the list if the review label is not in the list
                 'not_three_class'
             )  # if the review label is not in the list, add the reason to the list
         if c['training_permission'] != 'confirmed':
-            reasons.append(
+            reasons.append( # add the reason to the list if the training permission is not confirmed
                 'training_permission_unconfirmed'
             )  # if the training permission is not confirmed, add the reason to the list
         if not c['reviewer'] or not c['review_date']:
@@ -113,13 +113,13 @@ def sync(base, old, decision):  # synchronize the base and old files and return 
 
 
 def main():  # main function to synchronize the base and old files and return the new rows
-    p = argparse.ArgumentParser()
-    p.add_argument('--cambodian', required=True)
-    p.add_argument('--unified', required=True)
-    p.add_argument('--confirmation', required=True)
-    p.add_argument('--output', required=True)
+    p = argparse.ArgumentParser() # create the argument parser and add the cambodian, unified and confirmation arguments
+    p.add_argument('--cambodian', required=True) # add the cambodian argument
+    p.add_argument('--unified', required=True) # add the unified argument
+    p.add_argument('--confirmation', required=True) # add the confirmation argument
+    p.add_argument('--output', required=True) # add the output argument
     a = p.parse_args()
-    out = Path(a.output)
+    out = Path(a.output) # set the output path and the output directory
     if out.exists():
         p.error('Output already exists; choose a new version')
     base, rows = sync(
@@ -130,19 +130,19 @@ def main():  # main function to synchronize the base and old files and return th
         # read the cambodian and unified files, synchronize the base and old files and return the
         # new rows
     )
-    write(out / 'cambodian_reviewed.csv', base, list(base[0]))
-    write(out / 'unified_metadata.csv', rows, list(rows[0]))
+    write(out / 'cambodian_reviewed.csv', base, list(base[0])) # write the base to the cambodian reviewed file
+    write(out / 'unified_metadata.csv', rows, list(rows[0])) # write the rows to the unified metadata file
     write(
         out / 'training_ready.csv',
         [r for r in rows if str(r['eligible']).lower() == 'true'],
-        list(rows[0]),
+        list(rows[0]), # write the rows to the training ready file
     )
     print(
-        json.dumps(
+        json.dumps( # write the base and rows to the output files
             {
-                'reviewed': Counter(r['review_status'] for r in base),
-                'verified_labels': Counter(r['review_label'] for r in base),
-                'permission_by_source': Counter(
+                'reviewed': Counter(r['review_status'] for r in base), # count the number of reviewed labels
+                'verified_labels': Counter(r['review_label'] for r in base), # count the number of verified labels
+                'permission_by_source': Counter( # count the number of permission by source
                     (r['source'], r['training_permission']) for r in base
                 ).__str__(),
                 'cambodian_ready': sum(
@@ -150,7 +150,7 @@ def main():  # main function to synchronize the base and old files and return th
                     for r in rows
                 ),
             },
-            indent=2,
+            indent=2, # indent the output
         )
     )  # write the base and rows to the output files
 

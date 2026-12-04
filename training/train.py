@@ -306,26 +306,26 @@ def main():
     # keep decoded images in memory for speed
     cache_decoded = args.capture_date_pilot or config.get("cache_decoded", False)
     train = dataset(  # training images: shuffled and augmented
-        partitions["train"],
-        args.model,
-        config["batch_size"],
-        training=True,
-        seed=seed,
-        cache_decoded=cache_decoded,
-        focal=focal,
-        augmentation=augmentation,
-        label_index=label_index,
+        partitions["train"], # create the training dataset
+        args.model, # create the model
+        config["batch_size"], # create the batch size
+        training=True, # create the training
+        seed=seed, # create the seed
+        cache_decoded=cache_decoded, # create the cache decoded
+        focal=focal, # create the focal crop
+        augmentation=augmentation, # create the augmentation
+        label_index=label_index, # create the label index
     )
     validation = (  # validation images (none in pilot mode)
         None
         if args.capture_date_pilot
         else dataset(
-            partitions["validation"],
-            args.model,
+            partitions["validation"], # create the validation dataset
+            args.model, # create the model
             config["batch_size"],
-            cache_decoded=cache_decoded,
-            focal=focal,
-            label_index=label_index,
+            cache_decoded=cache_decoded, # create the cache decoded
+            focal=focal, # create the focal crop
+            label_index=label_index, # create the label index
         )
     )
     loss = "sparse_categorical_crossentropy"  # standard loss for integer labels

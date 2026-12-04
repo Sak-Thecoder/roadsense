@@ -1,13 +1,13 @@
 """Create a stratified mapping review gallery and provisional manifests."""
 
-import csv, json, random, html, sys, collections, math
-from pathlib import Path
+import csv, json, random, html, sys, collections, math  # import the necessary libraries
+from pathlib import Path 
 from PIL import Image, ImageOps  # import the necessary libraries
 
-ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT))
-OUT = ROOT / 'integration/baseline'
-DATA = ROOT / 'dataset'
+ROOT = Path(__file__).resolve().parents[3] # set the root path and the integration/baseline path
+sys.path.insert(0, str(ROOT)) # insert the root path into the system path
+OUT = ROOT / 'integration/baseline' # set the output path and the integration/baseline path
+DATA = ROOT / 'dataset' # set the data path and the dataset path
 OLD = ROOT / 'integration/audit_2026-11-15'  # set the root path and the data path
 
 
@@ -16,41 +16,41 @@ def read(p):  # read the file and return the rows
         return list(csv.DictReader(f))  # read the file and return the rows
 
 
-def write(p, rows, fields):
-    with p.open('w', encoding='utf-8', newline='') as f:
-        w = csv.DictWriter(f, fieldnames=fields, extrasaction='ignore')
-        w.writeheader()
+def write(p, rows, fields): # write the rows to the file
+    with p.open('w', encoding='utf-8', newline='') as f: # write the rows to the file
+        w = csv.DictWriter(f, fieldnames=fields, extrasaction='ignore') # create the csv writer and ignore the extra fields
+        w.writeheader() # write the header
         w.writerows(rows)  # write the rows to the file
 
 
-rows = read(OLD / 'unified_metadata.csv')
-street = [r for r in rows if r['source'] == 'streetSurfaceVis']
+rows = read(OLD / 'unified_metadata.csv') # read the unified metadata file
+street = [r for r in rows if r['source'] == 'streetSurfaceVis'] # filter the rows by the source and set the street rows
 camb = [r for r in rows if r['source'] == 'RoadSense_Cambodian']
 original = read(
     DATA / 'RoadSense_Cambodian/dataset_manifest.csv'
-)  # read the unified metadata, street surface vis, road sense cambodian and original manifest files
+)  # read the unified metadata, street surface vis, road sense cambodian and original  manifest files
 # No inferred Good/Moderate/Poor label becomes verified.
 for r in street:
-    r['original_split'] = (
+    r['original_split'] = ( 
         'train' if json.loads(r['source_metadata']).get('train') == 'True' else 'test'
     )  # set the original split to train if the train flag is True else set it to test
-    r['country'] = 'Germany (dataset authors report bounding-box selection)'
-    r['license'] = 'CC BY-SA 4.0 (dataset-level; official source and file checksums matched)'
+    r['country'] = 'Germany (dataset authors report bounding-box selection)' # set the country to Germany (dataset authors report bounding-box selection)
+    r['license'] = 'CC BY-SA 4.0 (dataset-level; official source and file checksums matched)' # set the license to CC BY-SA 4.0 (dataset-level; official source and file checksums matched)
     r['permission_status'] = (
         # set the country, license and permission status
-        'dataset_license_evidence; intended use review pending'
+        'dataset_license_evidence; intended use review pending' # set the permission status to dataset_license_evidence; intended use review pending
     )
-fields = list(rows[0])
+fields = list(rows[0]) # set the fields to the list of the rows
 # set the fields
-for path in [
-    OUT / 'manifests/street_provisional.csv',
-    OUT / 'manifests/cambodian_review_working.csv',
-    OUT / 'manifests/unified_current.csv',
-    OUT / 'gallery/index.html',
+for path in [ # set the paths to the street provisional, cambodian review working, unified current and gallery index html files
+    OUT / 'manifests/street_provisional.csv', # set the path to the street provisional manifest
+    OUT / 'manifests/cambodian_review_working.csv', # set the path to the cambodian review working manifest
+    OUT / 'manifests/unified_current.csv', # set the path to the unified current manifest
+    OUT / 'gallery/index.html', # set the path to the gallery index html file
 ]:
-    if path.exists():
+    if path.exists(): # if the path exists, raise an error
         raise SystemExit(
-            f'Refusing to overwrite existing output: {path}'
+            f'Refusing to overwrite existing output: {path}' # raise an error
         )  # if the path exists, raise an error
 write(
     OUT / 'manifests/street_provisional.csv', street, fields
@@ -69,9 +69,9 @@ for r in street:
     )  # add the street rows to the strata
 selected = []
 seen = set()  # set the selected and seen sets
-for key in sorted(strata):
-    candidates = strata[key]
-    rng.shuffle(candidates)
+for key in sorted(strata): # sort the strata and set the key to the sorted strata
+    candidates = strata[key] # set the candidates to the strata
+    rng.shuffle(candidates) # shuffle the candidates
     count = 0  # shuffle the candidates and set the count to 0
     for r in candidates:
         group = r['duplicate_group'] or r['image_id']  # get the group
@@ -89,30 +89,30 @@ cards = []
 for r in selected:
     src = Path(r['image_path'])
     name = r['original_id'] + '.jpg'  # set the source and name
-    with Image.open(src) as im:
+    with Image.open(src) as im: # open the image and set the im to the image
         im = ImageOps.exif_transpose(im).convert('RGB')
-        im.thumbnail((480, 300))
+        im.thumbnail((480, 300)) # thumbnail the image
         im.save(
             thumbs / name,
-            quality=80,
+            quality=80, # save the image to the thumbs folder
             # transpose the image and convert it to RGB and thumbnail it and save it to the thumbs
             # folder
         )
-    caption = ' | '.join(
+    caption = ' | '.join( # join the original id, surface type, original label, proposed quality label and original split with a pipe
         [
-            r['original_id'],
-            r['surface_type'],
-            r['original_label'],
-            'proposed ' + r['proposed_quality_label'],
-            r['original_split'],
+            r['original_id'], # add the original id to the caption
+            r['surface_type'], # add the surface type to the caption
+            r['original_label'], # add the original label to the caption
+            'proposed ' + r['proposed_quality_label'], # add the proposed quality label to the caption
+            r['original_split'], # add the original split to the caption
         ]
     )
     cards.append(
         '<figure><img loading="lazy" src="thumbs/'
-        + html.escape(name)
-        + '"><figcaption>'
-        + html.escape(caption)
-        + '</figcaption></figure>'
+        + html.escape(name) # add the name to the card
+        + '"><figcaption>' # add the figcaption to the card
+        + html.escape(caption) # add the caption to the card
+        + '</figcaption></figure>' # add the figure to the card
     )  # add the card to the cards list
 (folder / 'index.html').write_text(
     '<!doctype html><meta charset="utf-8"><title>StreetSurfaceVis mapping review</title><style>body{font:16px system-ui;margin:2rem}main{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1rem}figure{margin:0;border:1px solid #ccc;padding:.5rem}img{width:100%;height:190px;object-fit:contain}figcaption{font-size:.86rem}</style><h1>StreetSurfaceVis mapping review</h1><p>Seed 42; up to three images per original rating, surface type and source split, excluding repeated detected similarity components. Stratified for coverage, not prevalence-representative. Proposed labels are not approved; compare with the original guide.</p><main>'
